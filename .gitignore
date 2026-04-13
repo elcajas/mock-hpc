@@ -1,0 +1,17 @@
+data/output/*
+data/scratch/*
+logs/*
+*.pyc
+__pycache__/
+.DS_Store
+*.log
+*.out
+*.err
+*.pt
+*.pth
+
+# Runtime data - not for version control
+groups/input/*
+groups/output/*
+home/hpcuser/*
+.claude/settings.local.json

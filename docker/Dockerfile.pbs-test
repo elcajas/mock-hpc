@@ -1,0 +1,39 @@
+FROM ubuntu:22.04
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Asia/Tokyo
+
+# Install PBS build dependencies + PostgreSQL
+RUN apt-get update && apt-get install -y \
+    build-essential wget curl \
+    python3 python3-dev \
+    libssl-dev libpam0g-dev libxt-dev pkg-config \
+    libpq-dev libedit-dev libical-dev libhwloc-dev libxml2-dev \
+    flex bison swig tcl-dev tk-dev libexpat1-dev \
+    libtool autoconf automake \
+    postgresql postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Build and install OpenPBS
+RUN mkdir -p /opt/pbs && \
+    cd /opt/pbs && \
+    wget -q -L https://github.com/openpbs/openpbs/archive/refs/tags/v23.06.06.tar.gz -O openpbs.tar.gz && \
+    tar -xzf openpbs.tar.gz && \
+    cd openpbs-23.06.06 && \
+    autoreconf -i && \
+    ./configure --prefix=/opt/pbs --without-x && \
+    make && make install && \
+    cd / && rm -rf /opt/pbs/openpbs*
+
+ENV PATH=/opt/pbs/bin:/opt/pbs/sbin:$PATH
+
+# Run pbs_postinstall to create /etc/pbs.conf and wrapper scripts
+RUN /opt/pbs/libexec/pbs_postinstall server 2>/dev/null || true
+
+# Create the system PostgreSQL cluster (binaries only, not started at boot)
+RUN pg_createcluster 14 main --start-conf=manual || true
+
+COPY pbs-test-entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]

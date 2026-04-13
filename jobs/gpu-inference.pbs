@@ -1,0 +1,34 @@
+#!/bin/sh
+#PBS -N gpu-inference-job
+#PBS -q rt_HG
+#PBS -l select=1
+#PBS -l walltime=00:10:00
+#PBS -P default
+#PBS -o /groups/output/job.out
+#PBS -e /groups/output/job.err
+
+# GPU Inference Job - ABCI 3.0 compatible
+# Queue rt_HG: 1 GPU, node-sharing
+
+source /etc/profile.d/modules.sh
+module load cuda/12.4
+
+echo "=========================================="
+echo "GPU Inference Job Started"
+echo "=========================================="
+echo "Job ID:       $PBS_JOBID"
+echo "Node:         $(hostname)"
+echo "Num CPUs:     $PBS_NP"
+echo "Job Name:     $PBS_JOBNAME"
+echo "Work Dir:     $PBS_O_WORKDIR"
+echo "Local Dir:    $PBS_LOCALDIR"
+echo ""
+
+cd $PBS_O_WORKDIR
+
+python3 /scripts/inference.py
+
+echo ""
+echo "=========================================="
+echo "GPU Inference Job Completed"
+echo "=========================================="

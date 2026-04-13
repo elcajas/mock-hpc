@@ -1,0 +1,98 @@
+services:
+  interactive:
+    build:
+      context: ../docker
+      dockerfile: Dockerfile
+    image: mock-hpc:latest
+    container_name: hpc-interactive
+    hostname: interactive
+    environment:
+      - NODE_NAME=interactive
+      - NODE_TYPE=head
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ../home:/home
+      - ../groups:/groups
+      - /data2/datasets:/datasets:ro
+    networks:
+      hpc-net:
+        aliases:
+          - interactive
+
+  compute-hf:
+    build:
+      context: ../docker
+      dockerfile: Dockerfile
+    image: mock-hpc:latest
+    container_name: hpc-compute-hf
+    hostname: compute-hf
+    environment:
+      - NODE_NAME=compute-hf
+      - NODE_TYPE=compute
+      - RESOURCE_TYPE=rt_HF
+    volumes:
+      - ../home:/home
+      - ../groups:/groups
+      - local-hf:/local1
+      - /data2/datasets:/datasets:ro
+    networks:
+      hpc-net:
+        aliases:
+          - compute-hf
+    depends_on:
+      - interactive
+
+  compute-hg:
+    build:
+      context: ../docker
+      dockerfile: Dockerfile
+    image: mock-hpc:latest
+    container_name: hpc-compute-hg
+    hostname: compute-hg
+    environment:
+      - NODE_NAME=compute-hg
+      - NODE_TYPE=compute
+      - RESOURCE_TYPE=rt_HG
+    volumes:
+      - ../home:/home
+      - ../groups:/groups
+      - local-hg:/local1
+      - /data2/datasets:/datasets:ro
+    networks:
+      hpc-net:
+        aliases:
+          - compute-hg
+    depends_on:
+      - interactive
+
+  compute-hc:
+    build:
+      context: ../docker
+      dockerfile: Dockerfile
+    image: mock-hpc:latest
+    container_name: hpc-compute-hc
+    hostname: compute-hc
+    environment:
+      - NODE_NAME=compute-hc
+      - NODE_TYPE=compute
+      - RESOURCE_TYPE=rt_HC
+    volumes:
+      - ../home:/home
+      - ../groups:/groups
+      - local-hc:/local1
+      - /data2/datasets:/datasets:ro
+    networks:
+      hpc-net:
+        aliases:
+          - compute-hc
+    depends_on:
+      - interactive
+
+volumes:
+  local-hf:
+  local-hg:
+  local-hc:
+
+networks:
+  hpc-net:
+    driver: bridge
