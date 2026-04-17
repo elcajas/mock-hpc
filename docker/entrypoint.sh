@@ -12,6 +12,10 @@ fi
 mkdir -p /home/hpcuser 2>/dev/null || true
 chown hpcuser:hpcuser /home/hpcuser 2>/dev/null || true
 chmod 700 /home/hpcuser 2>/dev/null || true
+# Fix .claude credentials ownership so hpcuser can authenticate
+if [ -d /home/hpcuser/.claude ]; then
+    chown -R hpcuser:hpcuser /home/hpcuser/.claude 2>/dev/null || true
+fi
 # Always ensure SSH keys are in place (shared key pair from /etc/hpcuser_ssh)
 mkdir -p /home/hpcuser/.ssh
 cp /etc/hpcuser_ssh/id_rsa     /home/hpcuser/.ssh/id_rsa

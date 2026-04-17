@@ -122,7 +122,9 @@ RUN mkdir -p /home /groups /local1 /local2 && \
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - && \
     apt-get install -y nodejs && \
     npm install -g @anthropic-ai/claude-code && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* && \
+    find /root/.local/bin /root/.local/share/claude/versions -maxdepth 1 -type f -name 'claude*' 2>/dev/null | head -1 | xargs -I{} cp {} /usr/local/bin/claude && \
+    chmod 755 /usr/local/bin/claude
 
 # Create entrypoint script
 COPY entrypoint.sh /entrypoint.sh
